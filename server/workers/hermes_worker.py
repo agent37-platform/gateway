@@ -1538,34 +1538,6 @@ def _run_chat(request_id: str, request: dict[str, Any]) -> None:
     if result.get("last_reasoning") and not state["thinking"]:
         _send({"id": request_id, "type": "thinking_delta", "content": str(result["last_reasoning"])})
 
-    # Auto-generate a session title after the first exchange, the same way
-    # Hermes' own front-ends (CLI/TUI/ACP) do — fire-and-forget on a background
-    # thread, so it never blocks the turn. `maybe_auto_title` no-ops once a title
-    # exists or past the first couple of exchanges. `main_runtime` reuses the
-    # turn's provider (which just succeeded) so titling hits a funded model
-    # rather than relying on the "auto" auxiliary provider.
-    if final_text and not result.get("failed") and not result.get("partial"):
-        try:
-            from agent.title_generator import maybe_auto_title
-
-            maybe_auto_title(
-                session_db,
-                session_id,
-                message,
-                final_text,
-                history,
-                main_runtime={
-                    "model": getattr(agent, "model", None),
-                    "provider": getattr(agent, "provider", None),
-                    "base_url": getattr(agent, "base_url", None),
-                    "api_key": getattr(agent, "api_key", None),
-                    "api_mode": getattr(agent, "api_mode", None),
-                },
-            )
-        except Exception:
-            # Titling is best-effort; never fail a turn over it.
-            pass
-
     context_engine = getattr(agent, "context_compressor", None)
     context_used = int(result.get("last_prompt_tokens") or 0)
     context_window = int(getattr(context_engine, "context_length", 0) or 0)
