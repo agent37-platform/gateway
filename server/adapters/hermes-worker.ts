@@ -18,7 +18,8 @@ import { epochMillis } from './types.js';
 import type { WorkerEvent, WorkerRequest, WorkerResult, WorkerErrorPayload } from './worker-protocol.js';
 import { expandHomePrefix, resolveHermesHome, resolveWorkspaceDir } from '../paths.js';
 
-const WORKER_READY_TIMEOUT_MS = 10_000;
+// Hermes 1.0 takes about 20 s to import on two cores, before it can answer the first health check.
+const WORKER_READY_TIMEOUT_MS = 90_000;
 const WORKER_INTERRUPT_TIMEOUT_MS = 10_000;
 
 type WorkerRequestInput = WorkerRequest extends infer Request
